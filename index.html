@@ -229,7 +229,7 @@
       display: grid; place-items: center; overflow: hidden; position: relative;
       text-decoration: none;
     }
-    .thumb .art { width: 72%; height: 72%; border-radius: 50%; }
+    .thumb .art { width: 100%; height: 100%; object-fit: cover; object-position: center; }
     .pills { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
       font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
@@ -264,7 +264,7 @@
     .gifts .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; padding: 48px 0; }
     .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .gift-grid a { text-decoration: none; }
-    .gift-grid .art { aspect-ratio: 1; border-radius: 12px; background: var(--linen); }
+    .gift-grid .art { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: center; border-radius: 12px; background: var(--linen); }
     .gift-grid p { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
 
     footer.site { background: var(--surface); border-top: 1px solid var(--border); margin-top: auto; }
@@ -306,8 +306,8 @@
     }
 
     .pdp { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-    .pdp-art { aspect-ratio: 1; border-radius: 12px; background: var(--linen); display: grid; place-items: center; }
-    .pdp-art .art { width: 62%; height: 62%; border-radius: 50%; }
+    .pdp-art { aspect-ratio: 1; border-radius: 12px; background: var(--linen); overflow: hidden; }
+    .pdp-art .art { width: 100%; height: 100%; object-fit: cover; object-position: center; }
     .sizes { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
     .size {
       min-width: 92px; text-align: left; border: 0; border-radius: 8px;
@@ -326,7 +326,7 @@
 
     .cart-list { display: grid; grid-template-columns: 1fr 320px; gap: 36px; }
     .line { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); }
-    .line .art { width: 96px; height: 96px; border-radius: 8px; background: var(--linen); flex-shrink: 0; }
+    .line .art { width: 96px; height: 96px; object-fit: cover; object-position: center; border-radius: 8px; background: var(--linen); flex-shrink: 0; }
     .sum { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 20px; height: fit-content; }
     .sum-row { display: flex; justify-content: space-between; font-size: 14px; margin: 8px 0; }
 
@@ -549,7 +549,8 @@
     const find = slug => products.find(p => p.slug === slug);
     const fromPrice = p => Math.min(...p.sizes.map(s => s.price));
     const defSize = p => p.sizes.find(s => s.id === "1lb") || p.sizes[0];
-    const art = (p, extra="") => `<div class="art ${extra}" style="background:radial-gradient(circle at 35% 30%, #fff6,#0000 40%), ${hue[p.family] || "#8a5a32"}"></div>`;
+    const esc = t => String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+    const art = (p, extra="") => `<img class="art ${extra}" src="assets/products/${p.slug}.jpg" alt="${esc(p.name)} — ${esc(p.tag)}" width="960" height="960" loading="lazy" decoding="async" />`;
     const pills = p => p.badges.map(b => `<span class="pill ${b==="local"?"local":b==="new"?"new":"best"}">${b==="local"?"Local kettle":b}</span>`).join("");
     const stars = p => `<div class="stars"><b>${"★".repeat(Math.round(p.rating))}${"☆".repeat(5-Math.round(p.rating))}</b> ${p.rating.toFixed(1)} (${p.reviews})</div>`;
 
@@ -609,7 +610,7 @@
       const left = Math.max(0, FREE - subtotal());
       body.innerHTML = `<p style="font-size:14px;color:var(--muted)">${left>0?`Add ${money(left)} more for free shipping.`:"Free shipping unlocked."}</p>` +
         ls.map(l => `<div class="line">
-          <div class="art" style="background:${hue[l.p.family]}"></div>
+          ${art(l.p)}
           <div style="flex:1">
             <b>${l.p.name}</b>
             <div class="tagline">${l.s.label}</div>
@@ -794,7 +795,7 @@
         <div class="crumb"><a href="#/">Home</a> / Cart</div><h1>Cart</h1>
         <div class="cart-list">
           <div>${ls.map(l=>`<div class="line">
-            <div class="art" style="background:${hue[l.p.family]}"></div>
+            ${art(l.p)}
             <div style="flex:1">
               <a href="#/product/${l.slug}"><b>${l.p.name}</b></a>
               <div class="tagline">${l.s.label}</div>
